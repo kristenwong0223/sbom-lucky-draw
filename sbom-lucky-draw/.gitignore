@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+sbom-*.json
+*.cdx.json
+*.spdx.json
+.idea/
+.vscode/
+*.log
+pgdata/

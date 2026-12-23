@@ -1,0 +1,56 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lucky
+      POSTGRES_PASSWORD: lucky
+      POSTGRES_DB: lucky_draw
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lucky -d lucky_draw"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  python-api:
+    build: ./python
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://lucky:lucky@postgres:5432/lucky_draw
+      SECRET_KEY: sbom-test-secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nodejs-api:
+    build: ./nodejs
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://lucky:lucky@postgres:5432/lucky_draw
+      SECRET_KEY: sbom-test-secret
+      PORT: 3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  go-api:
+    build: ./go
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: host=postgres user=lucky password=lucky dbname=lucky_draw port=5432 sslmode=disable
+      SECRET_KEY: sbom-test-secret
+      PORT: 8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
